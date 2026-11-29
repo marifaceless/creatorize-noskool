@@ -48,10 +48,12 @@ try {
   if ($manifest.version -ne $ver) { Die "the manifest is for $($manifest.version), expected $ver." }
 
   $setupName = "Creatorize-Suite-Setup-$ver.exe"
-  $want = $manifest.assets.$setupName.sha256
-  if (-not $want) { Die "this release has no Windows installer ($setupName)." }
+  $asset = $manifest.assets.PSObject.Properties[$setupName]
+  if (-not $asset) { Die "this release has no Windows installer ($setupName)." }
+  $want = $asset.Value.sha256
+  if (-not $want) { Die "the release list has no checksum for $setupName." }
 
-  $size = [math]::Round($manifest.assets.$setupName.size / 1MB)
+  $size = [math]::Round($asset.Value.size / 1MB)
   Say "downloading $setupName (about $size MB) ..."
   $setup = Join-Path $tmp $setupName
   Invoke-WebRequest -UseBasicParsing -Uri "$base/$setupName" -OutFile $setup
