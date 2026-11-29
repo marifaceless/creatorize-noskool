@@ -13,6 +13,10 @@ $ErrorActionPreference = 'Stop'
 $repo = 'marifaceless/creatorize-noskool'
 $progressPreference = 'SilentlyContinue'
 
+# Windows PowerShell 5.1 (the default on Windows 10/11) talks TLS 1.0 out of the box;
+# GitHub needs TLS 1.2+, so without this the first download fails with an SSL/TLS error.
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
+
 function Say($m) { Write-Host $m }
 function Die($m) { Write-Host ''; Write-Host "Stopped: $m" -ForegroundColor Red; Write-Host ''; throw $m }
 
@@ -84,9 +88,12 @@ try {
   if ($Host.Name -eq 'ConsoleHost') { [void](Read-Host) }
 } catch {
   Say ''
-  Say 'If this keeps failing, install by hand:'
+  Write-Host ("Stopped: " + $_.Exception.Message) -ForegroundColor Red
+  Say ''
+  Say 'If this keeps failing, install by hand (no Terminal needed):'
   Say "  https://github.com/$repo/releases/latest  ->  Assets  ->  Creatorize-Suite-Setup-*.exe"
-  Say 'More info > Run anyway if Windows warns you.'
+  Say '  then double-click it. "Windows protected your PC" > More info > Run anyway.'
+  if ($Host.Name -eq 'ConsoleHost') { Write-Host 'Press Enter to close.' -ForegroundColor DarkGray; [void](Read-Host) }
 } finally {
   if ($tmp -and (Test-Path $tmp)) { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
